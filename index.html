@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#cfeafa">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon budget">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-apple.png">
 <title>Mon budget</title>
 <script>
 /* Config Firebase du projet mon-budget-eco.
@@ -22,7 +28,7 @@ html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;color-scheme:light}
 h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0;border:0}ul{list-style:none}
 h2{font:600 26px/1.1 Outfit,system-ui,sans-serif}h3{font:600 19px/1.2 Outfit,system-ui,sans-serif}
-.in{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}
+.in{max-width:1120px;margin:auto;padding-inline:max(16px,3vw,env(safe-area-inset-left),env(safe-area-inset-right))}
 .soft{color:var(--soft)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:10px 18px;background:var(--pale);font-weight:600}
@@ -41,14 +47,14 @@ input[aria-invalid=true]{border-color:var(--red)}
 </style></head><body>
 
 <style>
-header{background:var(--etat);transition:background .3s}
+header{background:var(--etat);transition:background .3s;padding-top:env(safe-area-inset-top)}
 header .in{display:flex;align-items:center;gap:8px;min-height:64px}
 header h1{font:600 21px/1 Outfit,system-ui,sans-serif;margin-right:auto}
 nav{display:flex;gap:2px}nav a{display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border-radius:12px;color:inherit;text-decoration:none;font-weight:500}
 nav a[aria-current]{background:var(--ink);color:#fff}
 svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 header button{background:none;padding:10px;display:grid}
-@media(max-width:760px){nav{position:fixed;z-index:5;inset:auto 0 0 0;background:#fff;border-top:1px solid var(--line);padding:6px 8px;justify-content:space-around}nav a{flex:1;flex-direction:column;gap:2px;font-size:13px;padding:6px 2px;justify-content:center}body{padding-bottom:76px}}
+@media(max-width:860px){nav{position:fixed;z-index:5;inset:auto 0 0 0;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}nav a{flex:1;flex-direction:column;gap:2px;font-size:13px;padding:6px 2px;justify-content:center}body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}}
 </style>
 <header><div class="in"><h1>Mon budget</h1>
 <nav aria-label="Pages">
@@ -56,6 +62,7 @@ header button{background:none;padding:10px;display:grid}
 <a href="#depenses"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Dépenses</a>
 <a href="#stats"><svg class="ic" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg>Stats</a>
 <a href="#economies"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 9a3.5 3.5 0 1 0 0 6M8 11h5M8 13.500h5"/></svg>Économies</a>
+<a href="#defis"><svg class="ic" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.500 4 3 4M17 6h3c0 3-1.500 4-3 4M12 14v5M8 20h8"/></svg>Défis</a>
 </nav>
 <button id="reglages" aria-label="Réglages"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500v5M8 14.500v5"/></svg></button>
 </div></header>
@@ -79,7 +86,7 @@ header button{background:none;padding:10px;display:grid}
 .puces input{position:absolute;inset:0;opacity:0;margin:0;min-height:0;height:100%;cursor:pointer}
 .puces label:has(:checked){background:var(--ink);color:#fff}.puces label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:2px}.puces svg.ic{width:19px;height:19px}
 .somme{font:600 34px/1.1 Outfit,system-ui,sans-serif;min-height:62px}
-@media(min-width:860px){.hero .in.deux{grid-template-columns:1.1fr .9fr;gap:52px}}
+@media(min-width:861px){.hero .in.deux{grid-template-columns:1.1fr .9fr;gap:52px}}
 </style>
 <section id="p-accueil">
 <div class="hero"><div class="in" id="attente"><p class="dit" id="attenteT">Je charge tes données…</p></div>
@@ -101,15 +108,23 @@ header button{background:none;padding:10px;display:grid}
 <p style="margin-top:12px" id="jaugeT"></p>
 <dl class="faits" id="faits"></dl><p id="alerteC" class="dit" style="margin-top:18px;font-size:16px"></p></div>
 <form class="carte pile" id="fDep" novalidate><h2>Noter une dépense</h2>
+<div><p style="font-weight:500;font-size:15px">Tes habituelles, en un appui</p><div class="puces vite" id="habL"></div></div>
 <label>Montant (en €)<input id="dM" class="somme" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
 <fieldset><legend>Catégorie</legend><div class="puces" id="dCat"></div></fieldset>
 <label>C'était quoi ? (facultatif)<input id="dN" maxlength="80" autocomplete="off" placeholder="Kebab avec Léo"></label>
 <fieldset><legend>Quand</legend><div class="puces"><label><input type="radio" name="dq" value="0" checked>Aujourd'hui</label><label><input type="radio" name="dq" value="1">Hier</label><label><input type="radio" name="dq" value="x">Autre date</label></div><input type="date" id="dD" aria-label="Date de la dépense" hidden></fieldset>
 <p class="err" id="dE" role="alert"></p><button class="go">Noter la dépense</button></form></div></div>
 
+<div class="in" id="rappels" hidden></div>
 <style>
+#rappels{display:grid;gap:10px;padding-top:24px}.rappel{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--sky);border-radius:18px;padding:12px 18px;font-weight:500}.rappel p{flex:1 1 200px;overflow-wrap:anywhere}
+.vite button{display:flex;align-items:center;gap:7px;padding:7px 13px;font-size:15px;font-weight:500;background:var(--sky);overflow-wrap:anywhere;text-align:left}.vite button.lien{background:none}
+.envie,.defi{display:grid;gap:10px;align-content:start;background:var(--pale);border-radius:18px;padding:16px 18px}.envie.mure,.defi.ok{background:var(--ok)}.defi.cours{background:var(--sky)}.defi.rate{background:var(--bad)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}.envie button:not(.go,.del),.defi button:not(.go){background:#fff}
+.defi p{font-size:15px}.pts{flex:none;font-weight:600;font-size:14px;background:#fff;border-radius:9px;padding:3px 9px}
+summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
 .sous{padding-block:clamp(30px,4vw,52px);display:grid;gap:40px}
-@media(min-width:860px){.sous{grid-template-columns:1.1fr .9fr;gap:52px}}
+@media(min-width:861px){.sous{grid-template-columns:1.1fr .9fr;gap:52px}}
 #verdict{border-radius:16px;padding:16px 18px;background:var(--pale)}#verdict b{font:600 22px/1.2 Outfit,system-ui,sans-serif;display:block;margin-bottom:4px}
 #semaine{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:14px}
 #semaine span{display:grid;place-items:center;height:44px;border-radius:12px;background:var(--pale);margin-bottom:4px}
@@ -120,10 +135,15 @@ header button{background:none;padding:10px;display:grid}
 </style>
 <div class="in sous" id="suite" hidden>
 <div class="pile" style="align-content:start"><h2>Je peux l'acheter ?</h2><label>Prix de ce qui te tente (en €)<input id="tP" class="somme" inputmode="decimal" autocomplete="off" placeholder="29,99"></label>
-<div id="verdict" aria-live="polite"></div><div><button id="tNoter" hidden>Noter cet achat</button></div></div>
+<div id="verdict" aria-live="polite"></div><div><div class="ligne"><button id="tNoter" hidden>Noter cet achat</button><button id="tEnvie" hidden>Ajouter à mes envies</button></div></div></div>
 <div class="pile" style="align-content:start"><h2 id="serieT"></h2><p class="soft" id="serieP"></p><div id="semaine"></div>
 <div style="margin-top:14px" class="pile"><div class="ligne bout"><h3>Dernières dépenses</h3><a href="#depenses" style="color:inherit">Tout voir</a></div><div id="recentes"></div></div></div>
-</div></section>
+</div>
+<div class="in pile" id="envies" hidden style="padding-block:8px 48px;scroll-margin-top:16px"><h2>Mes envies</h2><p id="vS" style="max-width:62ch"></p>
+<form id="fEnv" class="pile" novalidate style="max-width:640px"><div class="duo"><label>Ce qui me tente<input id="vN" maxlength="80" autocomplete="off" placeholder="Des écouteurs"></label><label>Son prix (en €)<input id="vP" inputmode="decimal" autocomplete="off" placeholder="29,99"></label></div><p class="err" id="vE" role="alert"></p><div><button class="go">Ajouter à mes envies</button></div></form>
+<div id="vL" class="grille"></div><details id="vD" hidden><summary>Envies terminées</summary><div id="vF"></div></details></div>
+<div class="in" id="appli" hidden style="padding-bottom:40px"><div class="rappel"><p>Installe Mon budget sur ton téléphone : il s'ouvre comme une appli, même sans réseau.</p><div class="ligne"><button id="apN" class="lien">Plus tard</button><button id="apO" class="go">Installer</button></div></div></div>
+</section>
 
 <style>
 .page{padding-block:28px 60px}
@@ -145,7 +165,7 @@ header button{background:none;padding:10px;display:grid}
 .rang{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:9px 0}.rang .barre{grid-column:1/-1}.rang .barre u{position:absolute;top:-4px;height:22px;width:3px;background:var(--ink);border-radius:2px}
 button.rang{width:100%;text-align:left;background:none;border-radius:8px;font-weight:400;padding:9px 0}
 </style>
-<section id="p-stats" class="in page" hidden><div class="mois"></div>
+<section id="p-stats" class="in page" hidden><div class="ligne bout"><div class="mois"></div><button id="sBil">Bilan du mois</button></div>
 <div id="sVide" class="vide" style="margin-top:20px" hidden></div>
 <div id="sTout"><dl class="chiffres" id="sCh" style="margin-top:18px"></dl><p id="sComp" style="margin-top:16px;font-size:18px"></p>
 <div class="stats"><div class="pile"><h3>Dépenses jour par jour</h3><div class="cle"><span><i style="background:var(--blue)"></i>Dans la limite du jour</span><span><i style="background:var(--red)"></i>Au-dessus de la limite</span></div><div class="graph" id="g1"><svg role="img" aria-label="Dépenses de chaque jour du mois"></svg><div class="bulle" hidden></div></div></div>
@@ -165,6 +185,12 @@ button.rang{width:100%;text-align:left;background:none;border-radius:8px;font-we
 <p class="err" id="eE" role="alert"></p><button class="go">Enregistrer</button></form></div></div>
 <div class="in page pile"><div id="eReste" class="ligne bout" style="background:var(--ok);border-radius:18px;padding:16px 20px" hidden><p id="eResteT" style="flex:1 1 260px"></p><div class="ligne"><button id="eResteN" class="lien">Non merci</button><button id="eResteO" class="go">Mettre de côté</button></div></div>
 <h2>Mouvements</h2><div id="eListe"></div></div></section>
+
+<section id="p-defis" hidden><div class="hero" style="background:var(--sky)"><div class="in"><div><p style="font-weight:600" id="dfN"></p><p class="gros" id="dfP" style="font-size:clamp(48px,11vw,88px)"></p><div class="rythme" style="margin-top:14px;max-width:560px"><div class="barre"><i id="dfJ"></i></div></div><p style="margin-top:12px" id="dfS"></p><p style="margin-top:14px"><button id="dfPart" style="background:#fff">Partager mon niveau</button></p></div></div></div>
+<div class="in page pile" style="gap:22px"><h2>Mes défis en cours</h2><div id="dfA" class="grille"></div>
+<h2>Le défi de la semaine</h2><div id="dfW" class="grille"></div>
+<h2>Tous les défis</h2><div class="puces" id="dfT" role="group" aria-label="Type de défi"></div><div id="dfC" class="grille"></div>
+<details id="dfH" hidden><summary id="dfHT"></summary><div id="dfHL"></div></details></div></section>
 </main>
 
 <style>
@@ -179,9 +205,15 @@ dialog{border:0;border-radius:22px;padding:24px;width:min(520px,calc(100vw - 24p
 <dialog id="dlgReg" aria-labelledby="rT"><form class="pile" id="fReg" novalidate><h2 id="rT">Réglages</h2>
 <div id="rBud" class="pile"><h3 id="rM"></h3><div class="duo"><label>Mon maximum (en €)<input id="rB" inputmode="decimal" autocomplete="off"></label><label>Sur mon compte maintenant (en €)<input id="rC" inputmode="decimal" autocomplete="off"></label></div><label>Compter les jours à partir du<select id="rS"></select></label></div>
 <div><h3 style="margin-bottom:4px">Catégories</h3><p class="soft" style="font-size:15px;margin-bottom:12px">Le maximum par mois est facultatif.</p><div id="rCats"></div><button type="button" id="rPlus">Ajouter une catégorie</button></div>
+<div><button type="button" id="rInst" hidden>Installer l'appli sur ce téléphone</button></div>
 <div id="compte" class="ligne bout" hidden><p>Connecté avec <b id="compteM" style="overflow-wrap:anywhere"></b></p><button type="button" id="sortir">Se déconnecter</button></div>
 <p class="err" id="rE" role="alert"></p>
 <div class="ligne bout"><button type="button" class="lien" id="rCsv">Copier mes dépenses pour un tableur</button><div class="fin"><button type="button" data-ferme>Annuler</button><button class="go">Enregistrer</button></div></div></form></dialog>
+<style>.habR{display:grid;grid-template-columns:minmax(0,1fr) 88px 44px;gap:8px;margin-bottom:16px}.habR input,.habR select{margin:0}.habR select{grid-column:1/3;grid-row:2}.habR button{grid-column:3;grid-row:1;padding:0;font-size:20px}
+#bH{border-radius:16px;padding:18px 20px}#bH b{display:block;font:600 44px/1.05 Outfit,system-ui,sans-serif}#bL{display:grid;gap:12px}#bL dt{font-size:14px;color:var(--soft)}#bL dd{font-weight:500;overflow-wrap:anywhere}#iP{margin:0;padding-left:22px;display:grid;gap:10px}</style>
+<dialog id="dlgHab" aria-labelledby="hT"><form class="pile" id="fHab" novalidate><h2 id="hT">Dépenses habituelles</h2><p class="soft" style="font-size:15px">Un appui sur l'accueil suffit pour les noter à la date du jour.</p><div id="hL"></div><div><button type="button" id="hP">Ajouter une dépense</button></div><div id="hI"><p style="font-weight:500;font-size:15px">Tu notes souvent</p><div class="puces vite" id="hIL"></div></div><p class="err" id="hE" role="alert"></p><div class="fin"><button type="button" data-ferme>Annuler</button><button class="go">Enregistrer</button></div></form></dialog>
+<dialog id="dlgBil" aria-labelledby="bT"><div class="pile"><h2 id="bT"></h2><p id="bH"></p><p id="bP" class="soft" style="font-size:15px"></p><dl id="bL"></dl><p id="bC" style="background:var(--pale);border-radius:14px;padding:14px 16px"></p><div class="fin"><button type="button" data-ferme class="go">Fermer</button></div></div></dialog>
+<dialog id="dlgInst" aria-labelledby="iT"><div class="pile"><h2 id="iT">Installer l'appli</h2><ol id="iP"></ol><div class="fin"><button type="button" data-ferme class="go">Compris</button></div></div></dialog>
 <div id="toast" role="status" hidden><span id="toastT"></span><button id="toastB" hidden>Annuler</button></div>
 <script>
 {
@@ -211,7 +243,7 @@ const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${I
 const CATS=[['food','Fast-food et snacks'],['ticket','Sorties'],['shirt','Vêtements'],['jeu','Jeux vidéo'],['bus','Transport'],['tel','Téléphone et abonnements'],['livre','École'],['cadeau','Cadeaux'],['goutte','Beauté et soin'],['sport','Sport'],['autre','Autre']].map(([i,n])=>({id:i,i,n,l:null}));
 
 /* ---------- Données ---------- */
-let S={reg:{},mois:{},dep:{},eco:{}},pret=false,mode='attente',base=null,vm=auj().slice(0,7),jourVu=auj();
+let S={reg:{},mois:{},dep:{},eco:{},env:{},def:{}},pret=false,mode='attente',base=null,vm=auj().slice(0,7),jourVu=auj();
 const LS='mon-budget-v1',file={};
 const lsLire=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch{return null}};
 const lsEcrire=v=>{try{v?localStorage.setItem(LS,JSON.stringify(v)):localStorage.removeItem(LS);return true}catch{return false}};
@@ -235,7 +267,7 @@ async function ecrire(t,id,data){
   await new Promise(r=>setTimeout(r,60));return true
 }
 function info(t){$('info').textContent=t||'';$('info').hidden=!t}
-function enLocal(){mode='local';pret=true;S=Object.assign({reg:{},mois:{},dep:{},eco:{}},lsLire()||{});info("Firebase n'est pas encore branché : colle ta config en haut du fichier index.html. En attendant, tes données restent sur cet appareil.");rendre()}
+function enLocal(){mode='local';pret=true;S=Object.assign({reg:{},mois:{},dep:{},eco:{},env:{},def:{}},lsLire()||{});info("Firebase n'est pas encore branché : colle ta config en haut du fichier index.html. En attendant, tes données restent sur cet appareil.");rendre()}
 const SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 async function connecter(){
   const cfg=typeof firebaseConfig==='object'?firebaseConfig:{};
@@ -256,25 +288,25 @@ let sortie=false;
 function brancher(u){
   const lent=setTimeout(()=>{$('attenteT').textContent="Je n'arrive pas encore à charger tes données. Vérifie ta connexion et que la base Firestore est bien créée."},10000);
   const l=n=>F.collection(bdd,'users',u.uid,n);
-  base={uid:u.uid,reg:F.doc(bdd,'users',u.uid,'reglages','principal'),mois:l('mois'),dep:l('depenses'),eco:l('economies')};
+  base={uid:u.uid,reg:F.doc(bdd,'users',u.uid,'reglages','principal'),mois:l('mois'),dep:l('depenses'),eco:l('economies'),env:l('envies'),def:l('defis')};
   $('compte').hidden=false;$('compteM').textContent=u.email||'';
   const vus=new Set(),surs=new Set();let repris=false;
   const recu=(t,s)=>{vus.add(t);if(!s.metadata.fromCache)surs.add(t);
     // La copie locale suffit pour démarrer si elle contient quelque chose ; vide, on attend le serveur.
-    if(!pret&&(surs.size===4||vus.size===4&&(Object.keys(S.mois).length||Object.keys(S.dep).length))){clearTimeout(lent);pret=true;mode='firebase'}
-    if(pret&&surs.size===4&&!repris){repris=true;reprendre()}
+    if(!pret&&(surs.size===6||vus.size===6&&(Object.keys(S.mois).length||Object.keys(S.dep).length))){clearTimeout(lent);pret=true;mode='firebase'}
+    if(pret&&surs.size===6&&!repris){repris=true;reprendre()}
     if(pret)rendre()};
   const err=e=>{clearTimeout(lent);const m=REFUS[e?.code]||'La connexion à tes données est coupée. Recharge la page avant de noter autre chose.';pret?info(m):$('attenteT').textContent=m};
   const o={includeMetadataChanges:true};
   F.onSnapshot(base.reg,o,s=>{S.reg=s.exists()?s.data():{};recu('reg',s)},err);
-  for(const t of['mois','dep','eco'])F.onSnapshot(base[t],o,s=>{S[t]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));recu(t,s)},err);
+  for(const t of['mois','dep','eco','env','def'])F.onSnapshot(base[t],o,s=>{S[t]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));recu(t,s)},err);
   const reseau=()=>info(navigator.onLine?'':'Hors connexion : tes dépenses partiront dès le retour du réseau.');
   addEventListener('online',reseau);addEventListener('offline',reseau);reseau();
 }
 /* Ce qui a été noté hors connexion part vers le compte, sans rien écraser. */
 async function reprendre(){const v=lsLire();if(!v)return;const l=[];
   if(!Object.keys(S.reg).length&&Object.keys(v.reg||{}).length)l.push(['reg','reglages',v.reg]);
-  for(const t of['mois','dep','eco'])for(const[id,d]of Object.entries(v[t]||{}))if(!S[t][id])l.push([t,id,d]);
+  for(const t of['mois','dep','eco','env','def'])for(const[id,d]of Object.entries(v[t]||{}))if(!S[t][id])l.push([t,id,d]);
   let ok=true;for(const a of l)ok=await ecrire(...a)&&ok;if(ok)lsEcrire(null)}
 
 /* ---------- Calculs (tout est en centimes) ---------- */
@@ -305,7 +337,7 @@ function series(){const ks=Object.keys(S.mois).sort(),J=auj();if(!ks.length)retu
   return{n,max}}
 
 /* ---------- Affichage ---------- */
-const PAGES=['accueil','depenses','stats','economies'];
+const PAGES=['accueil','depenses','stats','economies','defis'];
 const page=()=>PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'accueil';
 const COUL={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)'};
 let toastH=0;
@@ -318,9 +350,10 @@ function rendre(){
   const pg=pret?page():'accueil',k=auj().slice(0,7),c=calc(k);
   for(const p of PAGES)$('p-'+p).hidden=p!==pg;
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+pg?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  document.documentElement.style.setProperty('--etat',pg==='stats'||pg==='depenses'?'#fff':pg==='economies'||!c.a?'var(--sky)':COUL[c.etat]);
+  document.documentElement.style.setProperty('--etat',pg==='stats'||pg==='depenses'?'#fff':pg==='economies'||pg==='defis'||!c.a?'var(--sky)':COUL[c.etat]);
   $('attente').hidden=pret||login;$('connexion').hidden=pret||!login;$('nouveau').hidden=!pret||c.a;$('jour').hidden=$('suite').hidden=!pret||!c.a;
   document.querySelectorAll('#p-economies button,#reglages').forEach(b=>b.disabled=!pret);
+  rNouveautes(pg,c);
   if(!pret)return;
   const ca=cats().filter(x=>!x.x),sig=JSON.stringify(ca);
   if(sig!==catsVues){const v=document.querySelector('[name=dc]:checked')?.value||brouillon?.c;catsVues=sig;
@@ -361,15 +394,18 @@ function rAccueil(c){
     return `<div><span class="${v===true?'oui':v===false?'non':''}${n?'':' auj'}" title="${v===true?'Sous la limite':v===false?'Au-dessus de la limite':n?'Pas de budget':'En cours'}">${v===true?ic('ok'):v===false?ic('non'):''}</span>${n?versDate(d).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''):'auj.'}</div>`}).join('');
   $('recentes').innerHTML=deps().sort(recentD).slice(0,4).map(d=>ligneDep(d,1)).join('')||'<p class="soft">Rien pour le moment. Ta première dépense apparaîtra ici.</p>';
   rTest(c)}
-function rTest(c=calc(auj().slice(0,7))){
-  const p=lire($('tP').value),v=$('verdict'),sl=solde();v.style.background='';$('tNoter').hidden=!p||!c.a;
-  if(!p||!c.a){v.textContent="Écris un prix pour voir l'effet sur le reste de ton mois.";return}
+function avis(p,c){const sl=solde();
   let t,m,e;
   if(p>c.reste){e='bad';t='Non, pas ce mois-ci';m=c.reste>0?`Il te reste ${E(c.reste)} ce mois-ci. Il te manque ${E(p-c.reste)}.`:'Ton budget du mois est déjà utilisé.'}
   else if(p<=c.auj){e='ok';t="Oui, c'est dans ta limite";m=`Il te resterait ${E(c.auj-p)} pour aujourd'hui.`}
   else{e='warn';t='Possible, mais ça va serrer';const n=c.D-c.t,j=Math.max(1,n+1-Math.floor(c.reste/p));
     m=`Ta limite passerait de ${E(Math.floor(c.reste/n))} à ${E(Math.floor((c.reste-p)/n))} par jour jusqu'à la fin du mois. Sinon, sans rien dépenser d'ici là, tu pourrais l'acheter ${j===1?'demain':'le '+fr(versDate(plusJ(auj(),j)),{day:'numeric',month:'long'})} en restant sous ta limite.`}
   if(sl!=null&&p>sl){e='bad';t="Non, pas assez sur ton compte";m=`Il y a ${E(sl)} sur ton compte.`}
+  return{e,t,m}}
+function rTest(c=calc(auj().slice(0,7))){
+  const p=lire($('tP').value),v=$('verdict');v.style.background='';$('tNoter').hidden=$('tEnvie').hidden=!p||!c.a;
+  if(!p||!c.a){v.textContent="Écris un prix pour voir l'effet sur le reste de ton mois.";return}
+  const {e,t,m}=avis(p,c);
   v.style.background=COUL[e];v.innerHTML=`<b>${t}</b>${m}`}
 function rMois(){const der=auj().slice(0,7),pr=[...Object.keys(S.mois),...deps().map(d=>d.d.slice(0,7)),der].sort()[0];
   document.querySelectorAll('.mois').forEach(e=>{e.innerHTML=`<button data-m="-1" aria-label="Mois précédent"${vm<=pr?' disabled style="opacity:.35"':''}>‹</button><h2>${esc(maj1(nomM(vm)))}</h2><button data-m="1" aria-label="Mois suivant"${vm>=der?' disabled style="opacity:.35"':''}>›</button>`})}
@@ -466,7 +502,7 @@ form('fDep',async()=>{const a=lire($('dM').value),d=dateDep(),c=radio('dc');faut
   $('dD').removeAttribute('aria-invalid');
   if(!await permis(a,d))return;
   const id=uid(),ct=cat(c);if(!await ecrire('dep',id,{a,c,n:$('dN').value.trim(),d,t:Date.now()}))return;
-  $('dM').value=$('dN').value='';document.querySelector('[name=dq][value="0"]').checked=true;$('dD').hidden=true;$('dD').value='';document.activeElement?.blur();
+  apresAchat($('dN').value);$('dM').value=$('dN').value='';document.querySelector('[name=dq][value="0"]').checked=true;$('dD').hidden=true;$('dD').value='';document.activeElement?.blur();
   const ap=calc(d.slice(0,7)).L.filter(x=>x.c===c).reduce((s,x)=>s+x.a,0);
   dire(ct.l&&ap>ct.l?`Noté. Tu dépasses ton maximum « ${ct.n} » de ${eur(ap-ct.l)}.`:`${eur(a)} notés.`,()=>ecrire('dep',id,null))});
 document.addEventListener('change',e=>{if(e.target.name==='dq'){$('dD').hidden=e.target.value!=='x';$('dD').max=auj()}});
@@ -525,6 +561,281 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dep],[data
 addEventListener('hashchange',()=>{rendre();scrollTo(0,0)});
 const minuit=()=>{if(jourVu!==auj()){if(vm===jourVu.slice(0,7))vm=auj().slice(0,7);jourVu=auj();rendre()}};
 setInterval(minuit,30000);document.addEventListener('visibilitychange',minuit);
+
+/* ---------- Petits outils communs ---------- */
+Object.assign(IC,{coupe:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.5 4 3 4M17 6h3c0 3-1.5 4-3 4M12 14v5M8 20h8',coeur:'M12 20S4 15 4 9.500a4 4 0 0 1 8-1.500 4 4 0 0 1 8 1.500C20 15 12 20 12 20z',main:'M8 12V6a1.500 1.500 0 0 1 3 0v5M11 11V4.500a1.500 1.500 0 0 1 3 0V11M14 11V6a1.500 1.500 0 0 1 3 0v8a6 6 0 0 1-6 6c-3 0-4-2-6.500-6 0-1.500 1.500-2 2.500-1L8 14',oeil:'M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4',stylo:'M5 19l1-4L16 5l3 3L9 18z'});
+const pose=(id,h)=>{const e=$(id);if(e.dataset.vu!==h){e.dataset.vu=h;e.innerHTML=h}};
+const ecart=(a,b)=>Math.round((versDate(b)-versDate(a))/864e5);
+const dateC=s=>fr(versDate(s),{weekday:'long',day:'numeric',month:'long'});
+const tri=(t,f)=>Object.entries(S[t]).map(([id,d])=>({id,...d})).sort(f);
+
+/* ---------- Dépenses habituelles ---------- */
+const HAB=[{id:'bus',n:'Bus',a:170,c:'bus'}]; // présent tant que la liste n'a pas été modifiée
+const habs=()=>S.reg.hab||HAB;
+const memeNom=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+function idees(){ // ce qui a été noté au moins 3 fois en 60 jours, au même prix
+  const lim=plusJ(auj(),-60),g={};
+  for(const d of deps())if(d.d>=lim){const n=d.n||cat(d.c).n,k=n.trim().toLowerCase()+'|'+d.a+'|'+d.c;(g[k]??={n:n.trim(),a:d.a,c:d.c,x:0}).x++}
+  return Object.values(g).filter(o=>o.x>=3&&!habs().some(h=>h.a===o.a&&memeNom(h.n,o.n))).sort((a,b)=>b.x-a.x).slice(0,3)}
+function rHab(){const n=idees().length;
+  pose('habL',habs().map(h=>`<button type="button" data-hab="${esc(h.id)}">${ic(cat(h.c).i)}<span>${esc(h.n)}</span> <b class="num">${eur(h.a)}</b></button>`).join('')+`<button type="button" data-habg class="lien">${habs().length?'Modifier':'Ajouter une habituelle'}${n?` (${pl(n,'idée')})`:''}</button>`)}
+let verrou=false;
+async function noterVite(h){if(verrou)return;verrou=true;
+  try{const d=auj();if(!await permis(h.a,d))return;
+    const id=uid();if(await ecrire('dep',id,{a:h.a,c:h.c,n:h.n,d,t:Date.now()}))dire(`${h.n} : ${eur(h.a)} notés.`,()=>ecrire('dep',id,null))}
+  finally{setTimeout(()=>verrou=false,500)}}
+const optC=v=>{const l=cats().filter(x=>!x.x);if(v&&!l.some(x=>x.id===v))l.push(cat(v));return l.map(x=>`<option value="${esc(x.id)}"${x.id===v?' selected':''}>${esc(x.n)}</option>`).join('')};
+const ligneHab=h=>`<div class="habR" data-h="${esc(h.id)}"><input aria-label="Nom" maxlength="40" placeholder="Nom" value="${esc(h.n)}"><input aria-label="Prix en euros" inputmode="decimal" placeholder="Prix" value="${champ(h.a)}"><select aria-label="Catégorie">${optC(h.c)}</select><button type="button" class="del" aria-label="Retirer ${esc(h.n)}">×</button></div>`;
+function ouvrirHab(){$('hL').innerHTML=habs().map(ligneHab).join('');
+  const s=idees();$('hI').hidden=!s.length;$('hIL').innerHTML=s.map((o,i)=>`<button type="button" data-i="${i}">+ ${esc(o.n)} ${eur(o.a)}</button>`).join('');
+  $('hIL').onclick=e=>{const b=e.target.closest('button');if(b){$('hL').insertAdjacentHTML('beforeend',ligneHab({id:'h'+uid(),...s[b.dataset.i]}));b.remove();$('hI').hidden=!$('hIL').children.length}};
+  faute(null,'hE');$('dlgHab').showModal()}
+$('hP').onclick=()=>{$('hL').insertAdjacentHTML('beforeend',ligneHab({id:'h'+uid(),n:'',a:null}));$('hL').lastElementChild.querySelector('input').focus()};
+$('hL').onclick=e=>{const b=e.target.closest('button');if(b)b.parentElement.remove()};
+form('fHab',async()=>{const l=[];faute(null,'hE');
+  for(const r of $('hL').children){const[n,p]=r.querySelectorAll('input'),nom=n.value.trim(),a=lire(p.value);n.removeAttribute('aria-invalid');p.removeAttribute('aria-invalid');
+    if(!nom&&!p.value.trim())continue;if(!nom)return faute(n,'hE','Donne un nom à cette dépense.');if(!a)return faute(p,'hE',`Écris le prix de « ${nom} ».`);
+    l.push({id:r.dataset.h,n:nom,a,c:r.querySelector('select').value})}
+  if(await ecrire('reg','reglages',{...S.reg,hab:l})){$('dlgHab').close();dire('Dépenses habituelles enregistrées.')}});
+
+/* ---------- Liste d'envies ---------- */
+const PAUSE=2*864e5;let envieEnCours=null;
+const envies=()=>tri('env',(a,b)=>a.q-b.q);
+const mures=()=>envies().filter(e=>e.e==='attente'&&Date.now()>=e.q);
+const quand=t=>{const d=new Date(t),j=iso(d),h=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':','h');return `${j===auj()?"aujourd'hui":j===plusJ(auj(),1)?'demain':dateC(j)} à ${h}`};
+function rEnvies(){const l=envies(),at=l.filter(e=>e.e==='attente'),non=l.filter(e=>e.e==='non'),fini=l.filter(e=>e.e!=='attente').sort((a,b)=>b.f-a.f),c=calc(auj().slice(0,7));
+  pose('vS',non.length?`En renonçant à ${pl(non.length,'envie')}, tu as gardé <b>${E(non.reduce((s,e)=>s+e.a,0))}</b>.`:'Quelque chose te tente ? Ajoute-le ici au lieu de l\'acheter tout de suite. Deux jours après, je te demande si tu le veux toujours.');
+  pose('vL',at.map(e=>{const mur=Date.now()>=e.q,o=mur&&c.a?avis(e.a,c):null;
+    return `<div class="envie${mur?' mure':''}"><div class="ligne bout" style="flex-wrap:nowrap"><b style="overflow-wrap:anywhere">${esc(e.n)}</b><b class="num">${eur(e.a)}</b></div>`+
+    (mur?`<p>Tu le veux toujours ?${o?` ${o.t}. ${o.m}`:''}</p><div class="ligne"><button data-env="non" data-id="${esc(e.id)}" class="go">Non, plus envie</button><button data-env="attendre" data-id="${esc(e.id)}">Attendre encore 2 jours</button>${c.a?`<button data-env="acheter" data-id="${esc(e.id)}">Oui, je l'achète</button>`:''}</div>`
+    :`<p class="soft">On en reparle ${esc(quand(e.q))}.</p><div class="ligne"><button data-env="non" data-id="${esc(e.id)}">Plus envie</button><button data-env="suppr" data-id="${esc(e.id)}" class="del">Supprimer</button></div>`)+'</div>'}).join(''));
+  $('vD').hidden=!fini.length;
+  pose('vF',fini.slice(0,30).map(e=>`<div class="dep" style="cursor:default"><span class="rond">${ic(e.e==='non'?'ok':'coeur')}</span><span class="q">${esc(e.n)}<small>${e.e==='non'?'Tu y as renoncé':'Acheté'}</small></span><b class="num">${eur(e.a)}</b><button class="del" data-env="suppr" data-id="${esc(e.id)}" aria-label="Supprimer ${esc(e.n)}" style="padding:10px">${ic('non')}</button></div>`).join(''))}
+form('fEnv',async()=>{const n=$('vN').value.trim(),a=lire($('vP').value);faute($('vN'),'vE');faute($('vP'),'vE');
+  if(!n)return faute($('vN'),'vE',"Écris ce qui te fait envie.");if(!a)return faute($('vP'),'vE','Écris son prix, par exemple 29,99.');
+  const t=Date.now(),id=uid();if(!await ecrire('env',id,{n,a,t,q:t+PAUSE,e:'attente'}))return;
+  $('vN').value=$('vP').value='';dire('Envie ajoutée. On en reparle dans 2 jours.',()=>ecrire('env',id,null))});
+$('tEnvie').onclick=()=>{$('vP').value=$('tP').value;$('fEnv').scrollIntoView({block:'center'});$('vN').focus({preventScroll:true})};
+async function agirEnvie(k,id){const e=S.env[id];if(!e)return;const remet=()=>ecrire('env',id,e);
+  if(k==='non'){if(await ecrire('env',id,{...e,e:'non',f:Date.now()}))dire(`Bien joué : ${eur(e.a)} gardés.`,remet)}
+  else if(k==='attendre'){if(await ecrire('env',id,{...e,q:Date.now()+PAUSE}))dire('On en reparle dans 2 jours.',remet)}
+  else if(k==='suppr'){if(await ecrire('env',id,null))dire('Envie supprimée.',remet)}
+  else{envieEnCours=id;$('dM').value=champ(e.a);$('dN').value=e.n.slice(0,80);$('fDep').scrollIntoView({block:'start'});dire('Choisis la catégorie, puis note la dépense.')}}
+function apresAchat(note){const id=envieEnCours,e=S.env[id];envieEnCours=null;if(e&&e.e==='attente'&&memeNom(note,e.n.slice(0,80)))ecrire('env',id,{...e,e:'achete',f:Date.now()})}
+
+/* ---------- Défis ----------
+   Un défi compte ce qui est noté APRÈS son lancement, jusqu'au soir du dernier jour.
+   max : ne pas dépasser m (0 = rien), éventuellement dans la catégorie c · dep : aucune dépense au-dessus de m · nb : au plus m dépenses
+   zero : au moins m jours complets sans dépense · limite : rester sous la limite chaque jour · moins : dépenser moins que b
+   note : toutes les dépenses ont une note · eco : mettre m de côté · depots : m jours avec un dépôt · garde : ne rien retirer
+   envies / renonce : m envies ajoutées / abandonnées · obj, plafond : réglages · main : on coche soi-même */
+const THEMES={pause:['Zéro dépense','non'],cat:['Sans craquer','ticket'],petit:['Petit budget','moins'],eco:['Mettre de côté','plus'],envie:['Envies','coeur'],malin:['Malin','main'],suivi:['Organisation','stylo']};
+const DEFIS=[
+['z1','pause',10,'La journée à 0 €',"Ne dépense rien jusqu'à demain soir.",'max',1,{m:0}],
+['z2','pause',20,'Deux jours fermés',"Pas une seule dépense pendant 2 jours.",'max',2,{m:0}],
+['z3','pause',30,'Mode avion',"Trois jours sans rien dépenser.",'max',3,{m:0}],
+['z5','pause',50,'Portefeuille cadenassé',"Cinq jours de suite à 0 €.",'max',5,{m:0}],
+['zw','pause',30,'Week-end gratuit',"Samedi et dimanche sans rien dépenser.",'max','we',{m:0}],
+['j3','pause',20,'Trois sur sept',"Au moins 3 jours à 0 € cette semaine.",'zero',7,{m:3}],
+['j5','pause',35,'Cinq sur sept',"Au moins 5 jours à 0 € cette semaine.",'zero',7,{m:5}],
+['j10','pause',60,'Dix jours de calme',"10 jours à 0 € en deux semaines.",'zero',14,{m:10}],
+['f3','cat',15,'Pause fast-food',"3 jours sans fast-food ni snacks achetés.",'max',3,{c:'food',m:0}],
+['f7','cat',35,'Une semaine sans fast-food',"Rien dans Fast-food et snacks pendant 7 jours.",'max',7,{c:'food',m:0}],
+['f14','cat',60,'Le grand sevrage du kebab',"Deux semaines sans fast-food ni snacks achetés.",'max',14,{c:'food',m:0}],
+['f5','cat',20,'Snacks à petit prix',"5 € maximum en fast-food et snacks sur 7 jours.",'max',7,{c:'food',m:500}],
+['v14','cat',20,'Dressing fermé',"Aucun vêtement acheté pendant 2 semaines.",'max',14,{c:'shirt',m:0}],
+['v30','cat',45,'Un mois avec mes fringues',"30 jours sans acheter de vêtement.",'max',30,{c:'shirt',m:0}],
+['g7','cat',20,'Zéro skin',"Rien en jeux vidéo pendant 7 jours : ni jeu, ni skin, ni pass.",'max',7,{c:'jeu',m:0}],
+['g30','cat',50,'Le joueur patient',"Un mois sans dépenser dans les jeux vidéo.",'max',30,{c:'jeu',m:0}],
+['s7','cat',25,'Sorties version gratuite',"Une semaine sans payer de sortie.",'max',7,{c:'ticket',m:0}],
+['s10','cat',20,'Sortir pour 10 €',"10 € maximum de sorties en 7 jours.",'max',7,{c:'ticket',m:1000}],
+['b3','cat',15,'À pied ou à vélo',"3 jours sans payer de transport.",'max',3,{c:'bus',m:0}],
+['p14','cat',20,'Salle de bain au complet',"Rien en beauté et soin pendant 2 semaines : finis ce que tu as.",'max',14,{c:'goutte',m:0}],
+['a7','cat',20,'Le « Autre » mystère',"Une semaine sans rien ranger dans Autre.",'max',7,{c:'autre',m:0}],
+['top3','cat',25,'Ma faiblesse en pause',"3 jours sans dépenser dans la catégorie où tu dépenses le plus.",'max',3,{c:'top',m:0}],
+['top7','cat',45,'Ma faiblesse, une semaine',"7 jours sans dépenser dans la catégorie où tu dépenses le plus.",'max',7,{c:'top',m:0}],
+['m5','petit',15,'Rien au-dessus de 5 €',"Aucune dépense de plus de 5 € pendant 3 jours.",'dep',3,{m:500}],
+['m10','petit',25,'Rien au-dessus de 10 €',"Aucune dépense de plus de 10 € pendant 7 jours.",'dep',7,{m:1000}],
+['m20','petit',30,'Deux semaines sans gros achat',"Aucune dépense de plus de 20 € pendant 14 jours.",'dep',14,{m:2000}],
+['t5','petit',15,'Trois jours, cinq euros',"5 € en tout pendant 3 jours.",'max',3,{m:500}],
+['t10','petit',20,'Le week-end à 10 €',"10 € maximum du samedi au dimanche.",'max','we',{m:1000}],
+['t15','petit',35,'La semaine à 15 €',"15 € en tout pendant 7 jours.",'max',7,{m:1500}],
+['t30','petit',40,'Quinze jours, trente euros',"30 € en tout pendant 14 jours.",'max',14,{m:3000}],
+['n1','petit',20,'Une seule cartouche',"Une seule dépense en 3 jours, choisis-la bien.",'nb',3,{m:1}],
+['n3','petit',30,'Trois jokers',"3 dépenses maximum en 7 jours.",'nb',7,{m:3}],
+['n8','petit',40,'Huit fois, pas plus',"8 dépenses maximum en 14 jours.",'nb',14,{m:8}],
+['l3','petit',15,'Trois jours dans les clous',"Reste sous ta limite du jour 3 jours de suite.",'limite',3,{}],
+['l7','petit',35,'La semaine parfaite',"Reste sous ta limite du jour 7 jours de suite.",'limite',7,{}],
+['l14','petit',60,'La quinzaine parfaite',"Reste sous ta limite du jour 14 jours de suite.",'limite',14,{}],
+['r7','petit',30,'Mieux que la semaine dernière',"Dépense moins que sur tes 7 derniers jours.",'moins',7,{x:1}],
+['r2','petit',50,'Moitié prix',"Dépense deux fois moins que sur tes 7 derniers jours.",'moins',7,{x:.5}],
+['e2','eco',10,'Le premier pas',"Mets 2 € de côté dans les 3 jours.",'eco',3,{m:200}],
+['e5','eco',15,'Un billet de 5',"Mets 5 € de côté cette semaine.",'eco',7,{m:500}],
+['e10','eco',25,'Un billet de 10',"Mets 10 € de côté cette semaine.",'eco',7,{m:1000}],
+['e20','eco',40,'Deux semaines pour 20 €',"Mets 20 € de côté en 14 jours.",'eco',14,{m:2000}],
+['e50','eco',70,'Le gros coup',"Mets 50 € de côté en 30 jours.",'eco',30,{m:5000}],
+['p3','eco',20,'Trois fois un peu',"Mets de l'argent de côté 3 jours différents cette semaine.",'depots',7,{m:3}],
+['p6','eco',40,'La tirelire régulière',"Mets de l'argent de côté 6 jours différents en 14 jours.",'depots',14,{m:6}],
+['k30','eco',40,'Coffre fermé',"Ne retire rien de tes économies pendant 30 jours.",'garde',30,{}],
+['o1','eco',10,'Un but précis',"Choisis un objectif dans la page Économies.",'obj',7,{}],
+['w1','envie',10,'La première envie',"Ajoute une envie à ta liste au lieu de l'acheter.",'envies',7,{m:1}],
+['w3','envie',20,'Trois tentations',"Ajoute 3 envies à ta liste en 14 jours.",'envies',14,{m:3}],
+['x1','envie',20,'Finalement, non',"Renonce à une envie de ta liste.",'renonce',14,{m:1}],
+['x3','envie',45,'Le sage',"Renonce à 3 envies en 30 jours.",'renonce',30,{m:3}],
+['h1','malin',15,'Goûter maison',"Prépare toi-même un goûter au lieu de l'acheter.",'main',0,{}],
+['h2','malin',20,'La gourde toute la semaine',"Remplis ta gourde au lieu d'acheter des boissons pendant une semaine.",'main',0,{}],
+['h3','malin',15,'Trois prix avant de payer',"Compare le prix d'un produit à 3 endroits avant de l'acheter.",'main',0,{}],
+['h4','malin',20,'Sortie à 0 €',"Organise une sortie gratuite avec tes potes : parc, sport, balade.",'main',0,{}],
+['h5','malin',20,'Cinéma dans le salon',"Fais une soirée film à la maison au lieu du ciné.",'main',0,{}],
+['h6','malin',25,'Vendu !',"Vends ou donne une chose que tu n'utilises plus, avec l'accord de tes parents.",'main',0,{}],
+['h7','malin',25,'Finis-le d\'abord',"Termine un jeu que tu as déjà avant d'en acheter un autre.",'main',0,{}],
+['h8','malin',15,'On échange ?',"Prête ou échange un jeu, un livre ou un vêtement avec un pote.",'main',0,{}],
+['h9','malin',25,'Réparer, pas racheter',"Répare quelque chose au lieu de le remplacer.",'main',0,{}],
+['h10','malin',15,'Chasseur de promo',"Trouve un code promo ou un tarif jeune et sers-t'en pour un achat déjà prévu.",'main',0,{}],
+['h11','malin',25,'Cadeau fait main',"Fabrique un cadeau au lieu de l'acheter.",'main',0,{}],
+['h12','malin',15,'Direction la bibliothèque',"Emprunte un livre, une BD ou un film au lieu de l'acheter.",'main',0,{}],
+['h13','malin',15,'Look 100 % placard',"Crée une nouvelle tenue avec ce que tu as déjà.",'main',0,{}],
+['h14','malin',30,'Le petit boulot',"Rends un service payé à quelqu'un que ta famille connaît.",'main',0,{}],
+['h15','malin',20,'Chasse aux abonnements',"Cherche un abonnement que tu n'utilises plus et arrête-le.",'main',0,{}],
+['h16','malin',10,'Silence, les promos',"Désabonne-toi de 5 mails ou notifications de magasins.",'main',0,{}],
+['h17','malin',15,'Le chef du soir',"Cuisine un plat que tu achètes d'habitude tout fait.",'main',0,{}],
+['h18','malin',10,'Le prof du budget',"Explique à un pote comment tu gères ton argent.",'main',0,{}],
+['q7','suivi',15,'Tout est noté',"Écris une note sur chaque dépense pendant 7 jours.",'note',7,{}],
+['q14','suivi',25,'Le comptable',"Écris une note sur chaque dépense pendant 14 jours.",'note',14,{}],
+['c2','suivi',10,'Deux barrières',"Fixe un maximum par mois sur 2 catégories, dans les réglages.",'plafond',7,{m:2}],
+].map(([id,th,p,n,x,ty,j,o])=>({id,th,p,n,x,ty,j,...o}));
+const DEF=Object.fromEntries(DEFIS.map(d=>[d.id,d]));
+const NIV=[[0,'Tirelire vide'],[50,'Petit malin'],[150,'Chasseur de promos'],[300,'Pro du budget'],[500,'Gardien du coffre'],[800,'Boss des économies'],[1200,'Légende'],[2000,'Intouchable']];
+const defis=()=>tri('def',(a,b)=>b.T-a.T).filter(d=>DEF[d.k]);
+const actifs=()=>defis().filter(d=>d.e!=='ok');
+const lundi=()=>{const d=auj();return plusJ(d,-((versDate(d).getDay()+6)%7))};
+function topCat(){const l=plusJ(auj(),-30),s={};for(const d of deps())if(d.d>=l)s[d.c]=(s[d.c]||0)+d.a;return Object.keys(s).filter(c=>cats().some(x=>x.id===c&&!x.x)).sort((a,b)=>s[b]-s[a])[0]}
+const semaine7=()=>{const l=plusJ(auj(),-7),J=auj();return deps().reduce((s,d)=>s+(d.d>=l&&d.d<J?d.a:0),0)};
+function possible(d){
+  if(d.c==='top')return!!topCat();if(d.c)return cats().some(x=>x.id===d.c&&!x.x);
+  if(d.ty==='limite')return!!S.mois[auj().slice(0,7)];if(d.ty==='moins')return semaine7()>=500;
+  if(d.ty==='obj')return!S.reg.obj;if(d.ty==='plafond')return cats().filter(x=>x.l&&!x.x).length<d.m;
+  if(d.ty==='garde')return epargne()>0;return true}
+function dates(d){const J=auj();if(d.j==='we'){const n=versDate(J).getDay(),s=n===6?J:plusJ(J,(6-n+7)%7);return{d:s,f:plusJ(s,1)}}return{d:J,f:plusJ(J,d.j||0)}}
+function etatDefi(x){const d=DEF[x.k],J=auj(),fini=d.ty!=='main'&&J>x.f,apres=o=>o.t>=x.T;
+  const D=deps().filter(o=>apres(o)&&o.d>=x.d&&o.d<=x.f),som=l=>l.reduce((s,o)=>s+o.a,0);
+  const nj=ecart(x.d,x.f)+(d.j==='we'?1:0),fait=Math.max(0,Math.min(nj,ecart(x.d,J)+(d.j==='we'&&J>=x.d?0:0)));
+  const tient=(casse,t)=>({e:casse?'rate':fini?'ok':'cours',part:nj?fait/nj:0,t});
+  const but=(v,m,t)=>({e:v>=m?'ok':fini?'rate':'cours',part:Math.min(1,v/m),t});
+  switch(d.ty){
+    case'max':{const v=som(x.c?D.filter(o=>o.c===x.c):D);return tient(v>d.m,d.m?`${eur(v)} sur ${eur(d.m)}`:v?`${eur(v)} dépensés`:'Rien dépensé')}
+    case'moins':{const v=som(D);return tient(v>=x.b,`${eur(v)}, reste sous ${eur(x.b)}`)}
+    case'dep':{const g=Math.max(0,...D.map(o=>o.a));return tient(g>d.m,g?`Plus grosse dépense : ${eur(g)}`:'Aucune dépense')}
+    case'nb':return tient(D.length>d.m,`${pl(D.length,'dépense')} sur ${d.m}`);
+    case'note':{const v=D.filter(o=>!o.n).length;return tient(v>0||fini&&!D.length,v?`${pl(v,'dépense')} sans note`:`${pl(D.length,'dépense')}, avec note`)}
+    case'garde':{const v=ecos().some(o=>o.k==='out'&&apres(o)&&o.d<=x.f);return tient(v,v?'Tu as retiré de l\'argent':'Rien retiré')}
+    case'limite':{const m={};let casse=false,bons=0;for(let j=plusJ(x.d,1);j<=x.f&&j<=J;j=plusJ(j,1)){const c=m[j.slice(0,7)]??=calc(j.slice(0,7));if(!c.a)continue;if(j===J){if(c.auj<0)casse=true}else if(c.ok[+j.slice(8)])bons++;else casse=true}return tient(casse,`${pl(bons,'jour')} sous la limite`)}
+    case'zero':{let v=0;for(let j=plusJ(x.d,1);j<=x.f&&j<J;j=plusJ(j,1))if(!deps().some(o=>o.d===j))v++;const r=but(v,d.m),reste=Math.max(0,ecart(J,x.f)+1);if(r.e==='cours'&&v+reste<d.m)r.e='rate';return{...r,t:`${pl(v,'jour')} à 0 € sur ${d.m}`}}
+    case'eco':{const v=ecos().reduce((s,o)=>s+(o.k!=='out'&&apres(o)&&o.d<=x.f?o.a:0),0);return but(v,d.m,`${eur(v)} sur ${eur(d.m)}`)}
+    case'depots':{const v=new Set(ecos().filter(o=>o.k!=='out'&&apres(o)&&o.d<=x.f).map(o=>o.d)).size;return but(v,d.m,`${pl(v,'jour')} sur ${d.m}`)}
+    case'envies':{const v=envies().filter(o=>apres(o)&&iso(new Date(o.t))<=x.f).length;return but(v,d.m,`${pl(v,'envie')} sur ${d.m}`)}
+    case'renonce':{const v=envies().filter(o=>o.e==='non'&&o.f>=x.T&&iso(new Date(o.f))<=x.f).length;return but(v,d.m,`${pl(v,'envie')} sur ${d.m}`)}
+    case'obj':return but(S.reg.obj?1:0,1,S.reg.obj?'Objectif choisi':'Pas encore choisi');
+    case'plafond':{const v=cats().filter(o=>o.l&&!o.x).length;return but(v,d.m,`${v} sur ${d.m}`)}
+    default:return{e:'cours',part:0,t:'À toi de dire quand c\'est fait'}}}
+const NMAX=3;
+async function lancer(k,refaire){const d=DEF[k];if(!d||!possible(d))return;
+  const l=actifs();if(l.some(x=>x.k===k&&x.id!==refaire))return dire('Ce défi est déjà en cours.');
+  if(!refaire&&l.length>=NMAX)return dire(`${NMAX} défis en même temps, c'est le maximum. Termines-en un d'abord.`);
+  const x={k,T:Date.now(),e:'cours',s:defiSemaine()?.id===k?lundi():null,...dates(d)};if(d.c)x.c=d.c==='top'?topCat():d.c;if(d.ty==='moins')x.b=Math.round(semaine7()*d.x);
+  const id=refaire||uid();if(await ecrire('def',id,x))dire(`Défi lancé : ${d.n}.`,refaire?null:()=>ecrire('def',id,null))}
+function defiSemaine(){ // le même pour toute la semaine et sur tous les appareils
+  const w=lundi(),pris=defis().find(x=>x.s===w);if(pris)return DEF[pris.k];
+  const n=Math.round(versDate(w)/6048e5);for(let i=0;i<DEFIS.length;i++){const d=DEFIS[(n*29+i*7)%DEFIS.length];if(d.ty!=='main'&&d.j!==30&&possible(d))return d}}
+const points=()=>defis().reduce((s,x)=>s+(x.e==='ok'?x.p:0),0);
+const niveau=p=>{let i=0;while(NIV[i+1]&&p>=NIV[i+1][0])i++;return i};
+const nomDefi=x=>x.c&&DEF[x.k].c==='top'?`${DEF[x.k].n} (${cat(x.c).n})`:DEF[x.k].n;
+const carteDefi=(d,b,x)=>`<div class="defi"><div class="ligne bout" style="flex-wrap:nowrap;align-items:flex-start"><b>${esc(x?nomDefi(x):d.n)}</b><span class="pts">${d.p} pts</span></div><p>${esc(d.x)}</p>${b}</div>`;
+let filtre='';
+function rDefis(){const p=points(),i=niveau(p),su=NIV[i+1],ok=defis().filter(x=>x.e==='ok'),l=actifs(),J=auj();
+  $('dfP').textContent=`${p} point${p>1?'s':''}`;$('dfN').textContent=`Niveau ${i+1} : ${NIV[i][1]}`;
+  $('dfJ').style.width=(su?(p-NIV[i][0])/(su[0]-NIV[i][0])*100:100)+'%';$('dfS').textContent=su?`Encore ${su[0]-p} points pour devenir « ${su[1]} ».`:'Niveau maximum. Respect.';
+  pose('dfA',l.map(x=>{const d=DEF[x.k],r=etatDefi(x),av=x.d>J,b=
+    r.e==='ok'?`<p class="ligne" style="font-weight:600">${ic('ok')}Réussi !</p><div class="ligne"><button class="go" data-df="gagne" data-id="${esc(x.id)}">Prendre mes ${d.p} points</button></div>`:
+    r.e==='rate'?`<p class="ligne" style="font-weight:600">${ic('non')}Raté cette fois. ${esc(r.t)}.</p><div class="ligne"><button class="go" data-df="refaire" data-id="${esc(x.id)}">Réessayer</button><button data-df="stop" data-id="${esc(x.id)}">Retirer</button></div>`:
+    `<div class="barre" style="background:#fff"><i style="width:${r.part*100}%;background:var(--ink)"></i></div><p class="soft">${av?`Commence ${esc(dateC(x.d))}.`:`${esc(r.t)}.${d.ty==='main'?'':` Jusqu'à ${esc(x.f===J?'ce soir':x.f===plusJ(J,1)?'demain soir':dateC(x.f)+' soir')}.`}`}</p><div class="ligne">${d.ty==='main'?`<button class="go" data-df="gagne" data-id="${esc(x.id)}">C'est fait</button>`:''}<button data-df="stop" data-id="${esc(x.id)}">Abandonner</button></div>`;
+    return carteDefi(d,b,x).replace('class="defi"',`class="defi ${r.e}"`)}).join('')||'<p class="soft">Aucun défi en cours. Lance celui de la semaine ou choisis-en un dans le catalogue.</p>');
+  const w=defiSemaine(),wx=w&&defis().find(x=>x.s===lundi()),wa=w&&l.some(x=>x.k===w.id);
+  pose('dfW',w?carteDefi(w,wx?.e==='ok'?`<p class="ligne" style="font-weight:600">${ic('ok')}Réussi. Un nouveau arrive lundi.</p>`:wa?'<p class="soft">Tu l\'as lancé, il est dans tes défis en cours.</p>':`<div class="ligne"><button class="go" data-df="lance" data-id="${w.id}">Relever le défi</button></div>`):'');
+  pose('dfT',[['','Tous'],...Object.entries(THEMES).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<label><input type="radio" name="dft" value="${k}"${k===filtre?' checked':''}>${n}</label>`).join(''));
+  const li=DEFIS.filter(d=>(!filtre||d.th===filtre)&&possible(d)&&!l.some(x=>x.k===d.id));
+  pose('dfC',li.map(d=>{const n=ok.filter(x=>x.k===d.id).length;return carteDefi(d,`<div class="ligne bout"><button data-df="lance" data-id="${d.id}">Lancer</button>${n?`<span class="soft">Réussi ${n} fois</span>`:''}</div>`)}).join(''));
+  $('dfH').hidden=!ok.length;$('dfHT').textContent=`${pl(ok.length,'défi')} réussi${ok.length>1?'s':''}`;
+  pose('dfHL',ok.sort((a,b)=>b.F-a.F).slice(0,50).map(x=>`<div class="dep" style="cursor:default"><span class="rond">${ic(THEMES[DEF[x.k].th][1])}</span><span class="q">${esc(nomDefi(x))}<small>${esc(dateC(iso(new Date(x.F))))}</small></span><b>+${x.p}</b></div>`).join(''))}
+async function agirDefi(k,id){
+  if(k==='lance')return lancer(id);const x=S.def[id];if(!x)return;const d=DEF[x.k];
+  if(k==='refaire')return lancer(x.k,id);
+  if(k==='stop'){if(await ecrire('def',id,null))dire('Défi retiré.',()=>ecrire('def',id,x));return}
+  if(x.e==='ok'||d.ty!=='main'&&etatDefi(x).e!=='ok')return;
+  const a=niveau(points());if(!await ecrire('def',id,{...x,e:'ok',p:d.p,F:Date.now()}))return;
+  const b=niveau(points());dire(b>a?`+${d.p} points. Tu passes « ${NIV[b][1]} » !`:`+${d.p} points. Bien joué !`,()=>ecrire('def',id,x))}
+$('dfT').addEventListener('change',e=>{filtre=e.target.value;$('dfT').dataset.vu='';rDefis()});
+$('dfPart').onclick=async()=>{const p=points(),n=defis().filter(x=>x.e==='ok').length,t=`Je suis « ${NIV[niveau(p)][1]} » sur Mon budget : ${p} points et ${pl(n,'défi')} réussi${n>1?'s':''}. Tu fais mieux ?`;
+  try{if(navigator.share)return await navigator.share({text:t});await navigator.clipboard.writeText(t);dire('Copié : colle-le dans ta conversation.')}catch(e){if(e?.name!=='AbortError')dire('Le partage est bloqué ici.')}};
+
+/* ---------- Bilan du mois ---------- */
+const VU='mon-budget-bilan',lsV=()=>{try{return localStorage.getItem(VU)}catch{return null}};
+function moisBilan(){const k=plusM(auj().slice(0,7),-1);return +auj().slice(8)<=10&&S.mois[k]&&lsV()!==k?k:null}
+function bilan(k){const c=calc(k),pk=plusM(k,-1),pc=calc(pk),dans=d=>d.slice(0,7)===k,mois=nomM(k,false),L=[];
+  const par=l=>{const s={};for(const d of l)s[d.c]=(s[d.c]||0)+d.a;return s},s=par(c.L),ks=Object.keys(s).sort((a,b)=>s[b]-s[a]),gr=[...c.L].sort((a,b)=>b.a-a.a)[0];
+  let suite=0,best=0,sans=0;for(let j=c.s;j<=c.t;j++){if(!c.par[j]&&!(c.cur&&j===c.t))sans++;if(c.a&&c.ok[j]){suite++;best=Math.max(best,suite)}else if(c.a&&c.ok[j]===false)suite=0}
+  const bons=c.a?c.ok.filter(x=>x).length:0,tous=c.a?c.ok.filter(x=>x!==null).length:0;
+  if(ks[0])L.push(['Où tu as le plus dépensé',`${esc(cat(ks[0]).n)}, ${E(s[ks[0]])}, soit ${Math.round(s[ks[0]]/c.tot*100)} % du total`]);
+  if(gr)L.push(['Ta plus grosse dépense',`${esc(gr.n||cat(gr.c).n)}, ${E(gr.a)}, ${esc(dateC(gr.d))}`]);
+  if(!c.cur&&pc.L.length&&c.s===1&&pc.s===1){const q=par(pc.L),h=[...new Set([...ks,...Object.keys(q)])].map(x=>[x,(s[x]||0)-(q[x]||0)]).sort((a,b)=>b[1]-a[1]),u=h[0],b=h[h.length-1];
+    if(u[1]>0)L.push([`Ce qui a le plus augmenté depuis ${esc(nomM(pk,false))}`,`${esc(cat(u[0]).n)}, ${E(u[1])} de plus`]);if(b[1]<0)L.push([`Ce qui a le plus baissé depuis ${esc(nomM(pk,false))}`,`${esc(cat(b[0]).n)}, ${E(-b[1])} de moins`])}
+  if(tous)L.push(['Jours sous ta limite',`${bons} sur ${tous}${best>1?`, dont ${best} de suite`:''}`]);
+  L.push(['Jours sans rien dépenser',String(sans)]);
+  const ec=ecos().filter(e=>dans(e.d)).reduce((a,e)=>a+(e.k==='out'?-e.a:e.a),0);if(ec)L.push(['Tes économies',ec>0?`${E(ec)} mis de côté`:`${E(-ec)} retirés`]);
+  const ev=envies().filter(e=>e.e==='non'&&dans(iso(new Date(e.f))));if(ev.length)L.push(['Envies abandonnées',`${ev.length}, soit ${E(ev.reduce((a,e)=>a+e.a,0))} gardés`]);
+  const df=defis().filter(x=>x.e==='ok'&&dans(iso(new Date(x.F))));if(df.length)L.push(['Défis réussis',`${df.length}, soit ${df.reduce((a,x)=>a+x.p,0)} points`]);
+  const plaf=cats().filter(x=>x.l&&(s[x.id]||0)>x.l).sort((a,b)=>s[b.id]-b.l-(s[a.id]-a.l))[0];
+  const cons=!c.L.length?'':plaf?`Tu as dépassé ton maximum en « ${esc(plaf.n)} » de ${E(s[plaf.id]-plaf.l)}. C'est là que tu peux gagner le plus.`:c.a&&c.reste<0?`Le mois prochain, vise surtout « ${esc(cat(ks[0]).n)} » : c'est ta plus grosse catégorie.`:s[ks[0]]/c.tot>=.4&&!cat(ks[0]).l?`« ${esc(cat(ks[0]).n)} » prend une grosse part de ton argent. Tu peux lui fixer un maximum dans les réglages.`:c.a&&!c.cur&&c.reste>0?`Il te reste de l'argent de ce mois : tu peux le mettre de côté dans Économies.`:'';
+  $('bT').textContent=`Bilan ${deM(k)}`;
+  const et=c.a?(c.cur?c.etat:c.reste<0?'bad':'ok'):null;$('bH').style.background=et?COUL[et]:'var(--sky)';
+  $('bH').innerHTML=!c.a?`<b>${E(c.tot)}</b>dépensés, sans budget fixé`:c.reste>=0?`<b>${E(c.reste)}</b>${c.cur?'encore disponibles':'de reste'} : ${E(c.tot)} dépensés sur ${E(c.b)}`:`<b>${E(-c.reste)}</b>de trop : ${E(c.tot)} dépensés sur ${E(c.b)}`;
+  $('bP').hidden=!c.cur;$('bP').textContent=`Le mois n'est pas fini, ce bilan peut encore changer.`;
+  $('bL').innerHTML=L.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');$('bC').innerHTML=cons;$('bC').hidden=!cons;
+  $('dlgBil').showModal();$('dlgBil').scrollTop=0;
+  if(k===moisBilan()){try{localStorage.setItem(VU,k)}catch{}rRappels()}}
+$('sBil').onclick=()=>bilan(vm);
+
+/* ---------- Rappels sur l'accueil ---------- */
+function rRappels(){const l=[],m=mures(),g=actifs().filter(x=>etatDefi(x).e==='ok'),b=moisBilan();
+  if(b)l.push([`Ton bilan ${deM(b)} est prêt.`,`data-bil="${b}"`,'Voir le bilan']);
+  if(m.length)l.push([m.length===1?`Tu veux toujours « ${esc(m[0].n)} » ?`:`${m.length} envies attendent ta réponse.`,'data-vers="envies"','Répondre']);
+  if(g.length)l.push([g.length===1?`Défi réussi : ${esc(DEF[g[0].k].n)}.`:`${g.length} défis réussis.`,'data-vers="defis"','Prendre mes points']);
+  $('rappels').hidden=!l.length;pose('rappels',l.map(([t,a,x])=>`<div class="rappel"><p>${t}</p><button class="go" ${a}>${x}</button></div>`).join(''))}
+
+/* ---------- Installation sur le téléphone ---------- */
+let invite=null;const PASINST='mon-budget-sans-appli';
+const enAppli=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+const mobile=iOS||/android/i.test(navigator.userAgent);
+function rInstall(){let non=null;try{non=localStorage.getItem(PASINST)}catch{}
+  $('rInst').hidden=enAppli()||!(invite||mobile);$('appli').hidden=enAppli()||!!non||!(invite||mobile)||!pret}
+async function installer(){
+  if(invite){const i=invite;invite=null;i.prompt();const r=await i.userChoice.catch(()=>null);if(r?.outcome==='accepted')dire("L'appli s'installe sur ton écran d'accueil.");return rInstall()}
+  $('iP').innerHTML=(iOS?["Ouvre ce site dans <b>Safari</b>.","Appuie sur <b>Partager</b> (le carré avec une flèche vers le haut).","Choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.","Ouvre l'appli et connecte-toi avec le même compte Google."]:["Ouvre ce site dans <b>Chrome</b>.","Ouvre le menu <b>⋮</b>, en haut à droite.","Choisis <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>.","Ouvre l'appli depuis ton écran d'accueil."]).map(x=>`<li>${x}</li>`).join('');
+  $('dlgInst').showModal()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;rInstall()});
+addEventListener('appinstalled',()=>{invite=null;rInstall()});
+$('rInst').onclick=$('apO').onclick=installer;$('apN').onclick=()=>{try{localStorage.setItem(PASINST,'1')}catch{}$('appli').hidden=true};
+if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-hab],[data-habg],[data-env],[data-df],[data-bil],[data-vers]');if(!t)return;const s=t.dataset;
+  if(s.hab){const h=habs().find(x=>x.id===s.hab);if(h)noterVite(h)}else if('habg'in s)ouvrirHab();else if(s.env)agirEnvie(s.env,s.id);else if(s.df)agirDefi(s.df,s.id);
+  else if(s.bil)bilan(s.bil);else if(s.vers==='defis')location.hash='defis';else $('envies').scrollIntoView({block:'start'})});
+const TH={ok:'#c3f0d2',warn:'#ffdca3',bad:'#ffc7bd'};
+function rNouveautes(pg,c){$('envies').hidden=!pret;
+  document.querySelector('meta[name=theme-color]').content=pg==='stats'||pg==='depenses'?'#ffffff':pg!=='accueil'||!c.a?'#cfeafa':TH[c.etat];
+  if(!pret)return;rInstall();if(pg==='accueil'){if(c.a)rHab();rEnvies();rRappels()}if(pg==='defis')rDefis()}
+setInterval(()=>{if(pret&&page()==='accueil'){rEnvies();rRappels()}},30000);
 
 /* ---------- Démarrage ---------- */
 let brouillon=null;

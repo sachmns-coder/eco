@@ -1,0 +1,18 @@
+{
+  "name": "Mon budget",
+  "short_name": "Mon budget",
+  "description": "Note tes dépenses et reste sous ton budget du mois.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#cfeafa",
+  "theme_color": "#cfeafa",
+  "categories": ["finance"],
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
